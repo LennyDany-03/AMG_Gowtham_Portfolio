@@ -10,7 +10,17 @@ const navLinks = [
   { href: "#contact", label: "Contact" },
 ];
 
-export default function Navbar() {
+interface NavbarProps {
+  logo?: string;
+  resumeText?: string;
+  resumeUrl?: string;
+}
+
+export default function Navbar({
+  logo = "HR Portfolio",
+  resumeText = "Resume",
+  resumeUrl = ""
+}: NavbarProps) {
   const [activeSection, setActiveSection] = useState("#home");
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -50,15 +60,16 @@ export default function Navbar() {
     >
       <div className="w-full flex justify-between items-center">
         {/* Logo */}
-        <div
+        <a
+          href="#home"
           className="text-xl font-extrabold tracking-tight"
           style={{
             fontFamily: "var(--font-headline)",
             color: "var(--color-primary)",
           }}
         >
-          HR Portfolio
-        </div>
+          {logo}
+        </a>
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex gap-8 items-center">
@@ -80,12 +91,22 @@ export default function Navbar() {
 
         {/* Action Buttons */}
         <div className="flex items-center gap-3">
-          <button className="hidden lg:block text-sm font-semibold px-5 py-2 rounded-xl border border-outline-variant text-on-surface hover:bg-surface-container-high transition-all">
-            Resume
-          </button>
-          <button className="text-sm font-bold px-5 py-2 rounded-xl bg-gradient-primary text-on-primary hover:scale-105 transition-all shadow-md shadow-primary/20">
+          {resumeUrl && (
+            <a
+              href={resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden lg:block text-sm font-semibold px-5 py-2 rounded-xl border border-outline-variant text-on-surface hover:bg-surface-container-high transition-all"
+            >
+              {resumeText}
+            </a>
+          )}
+          <a
+            href="#contact"
+            className="text-sm font-bold px-5 py-2 rounded-xl bg-gradient-primary text-on-primary hover:scale-105 transition-all shadow-md shadow-primary/20"
+          >
             Hire Me
-          </button>
+          </a>
 
           {/* Mobile Menu Toggle */}
           <button
@@ -118,6 +139,16 @@ export default function Navbar() {
                 {link.label}
               </a>
             ))}
+            {resumeUrl && (
+              <a
+                href={resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-semibold px-4 py-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-primary"
+              >
+                {resumeText}
+              </a>
+            )}
           </nav>
         </div>
       )}

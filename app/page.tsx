@@ -1,38 +1,178 @@
 import Image from "next/image";
-import BackgroundCanvas from "@/components/BackgroundCanvas";
 import CounterAnimation from "@/components/CounterAnimation";
 import TitleRotator from "@/components/TitleRotator";
+import ContactForm from "@/components/ContactForm";
+import { supabase } from "@/lib/supabase";
 
-export default function Home() {
+const DEFAULT_PORTFOLIO = {
+  navbar: {
+    logo: "HR Portfolio",
+    resumeText: "Resume",
+    hireMeText: "Hire Me"
+  },
+  hero: {
+    badgeText: "Available for new opportunities",
+    titleLine1: "Bridging Talent",
+    titleLine2: "Strategic Vision.",
+    rotatorTitles: [
+      "Talent Acquisition Specialist",
+      "People Ops Strategist",
+      "Culture Architect",
+      "HR Executive"
+    ],
+    contactBtnText: "Contact Me",
+    resumeBtnText: "Download Resume"
+  },
+  about: {
+    subtitle: "Philosophy",
+    title: "People-First, \nData-Driven Leadership",
+    description: "I believe that the heart of every successful organization is its people. My mission is to build robust, inclusive cultures where talent doesn't just work—it thrives. With a focus on strategic scaling and operational excellence.",
+    cards: [
+      { icon: "diversity_3", title: "Inclusivity", desc: "Fostering diverse environments where every voice matters." },
+      { icon: "trending_up", title: "Growth", desc: "Empowering employees through continuous learning pathways." }
+    ]
+  },
+  stats: {
+    counter1: { target: 8, label: "Years of Strategic \nHR Experience", suffix: "" },
+    counter2: { target: 1200, label: "Employees \nSupported Globally", suffix: "+" },
+    counter3: { target: 5000, label: "Interviews \nConducted", suffix: "+" },
+    counter4: { target: 98, label: "Retention Rate \nImprovement", suffix: "%" }
+  },
+  expertise: {
+    subtitle: "Service Pillars",
+    title: "Core HR Expertise",
+    pillars: [
+      { icon: "person_search", title: "Talent Acquisition", desc: "Strategic sourcing and multi-channel recruitment for high-growth tech firms." },
+      { icon: "settings_account_box", title: "HR Operations", desc: "Streamlining payroll, benefits, and policy implementation with tech-first solutions." },
+      { icon: "groups", title: "Employee Relations", desc: "Nurturing a positive culture through mediation and engagement programs." },
+      { icon: "gavel", title: "Compliance", desc: "Ensuring total adherence to labor laws and ethical workplace standards." }
+    ]
+  },
+  metrics: {
+    subtitle: "Metrics",
+    title: "Data-Driven Performance",
+    acceptanceRate: 92,
+    timeToHire: 18
+  },
+  projects: {
+    subtitle: "Case Studies",
+    title: "Featured Strategic Initiatives",
+    list: [
+      {
+        title: "HRMS Implementation",
+        desc: "Revolutionized global payroll and employee lifecycle management for a workforce of 2,500 across 3 continents.",
+        tags: ["Tech Scale", "HRMS"],
+        image: "https://lh3.googleusercontent.com/aida-public/AB6AXuB7dBKp-XM_trCjcZEfniZWTDAsQkYuMOYktzopcKiGzAQfAhYOaKGbOsOqdesQtFtpWg-nDf16a6JkG3kqVatYjI3BzEndnQ3xpiomwnjaL0O6ZPzXGX3JrtWTj5q_5xbuml-PGPEmhLIzkB1lxzCGEG__HWQjVSd95Ju62VYzS5fDA6xLTS5ZoMMft3WRvig-2foNCidL-dVJS1QiRPZd6YJ5jHqXrJnEaBFxB8ds-Gqufk0qyzNqonBGHYsm8DhZzW_IYAGCdQ"
+      },
+      {
+        title: "Campus Recruitment Drive",
+        desc: "Onboarded 150+ high-potential freshers through a gamified assessment and pan-national university tour.",
+        tags: ["Campus", "Pipeline"],
+        image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAaLCxF9ebwKVcszdCQLWYw1PrPs7uC9YQBWEYs2CsdmM4OnOy0LuqsE7MI4FcFgekNCy_iJekAdvdS6BitGqrSbU_luqx3vLmpkDZYydNJtF8IlJl5JWOyUqURZdQw2SL1DrTavc_NRVjbgdU1-jZX5joSVqIwRv6RJPxab5MtbSpe1v4YKUrb23dB4yLS27WYcueDwSkVlEAs1O0ztDe-y2axAeInIGRnho73wIgapT5cY4DHhMahoqeoTvpizTO4BWliNiEi9w"
+      }
+    ]
+  },
+  experience: {
+    subtitle: "The Journey",
+    title: "Professional Experience",
+    list: [
+      { year: "2023 - Present", role: "Senior People Ops Lead", company: "NexGen Technologies", desc: "Spearheaded the scaling of the engineering team from 50 to 300 while maintaining a 95% culture-fit score." },
+      { year: "2020 - 2023", role: "HR Generalist", company: "Skyline Solutions", desc: "Managed end-to-end HR processes including payroll, policy audits, and employee engagement surveys." }
+    ]
+  },
+  skills: {
+    softSkills: [
+      { name: "Strategic Leadership", value: 95 },
+      { name: "Conflict Resolution", value: 90 },
+      { name: "Stakeholder Management", value: 88 },
+      { name: "Team Development", value: 92 }
+    ],
+    techStack: [
+      { icon: "data_object", name: "Workday", level: "Expert" },
+      { icon: "psychology", name: "Lever", level: "Master" },
+      { icon: "analytics", name: "BambooHR", level: "Expert" },
+      { icon: "hub", name: "Greenhouse", level: "Advanced" }
+    ]
+  },
+  testimonial: {
+    quote: "A rare talent who understands both the nuance of human emotion and the cold hard reality of business scaling. Our hiring speed doubled without compromising quality.",
+    author: "Sarah Jenkins",
+    authorRole: "CEO, FutureTech Systems"
+  },
+  contact: {
+    titleLine1: "Let's build your",
+    titleLine2: "ideal culture.",
+    description: "Scaling a startup or optimizing an enterprise? I'm ready to bring strategic HR excellence to your mission.",
+    email: "hello@elitehrportfolio.com",
+    phone: "+1 (555) 000-1122"
+  },
+  footer: {
+    copyText: "© 2026 Elite HR Portfolio. All rights reserved."
+  },
+  resume: {
+    url: ""
+  }
+};
+
+async function getPortfolioConfig() {
+  try {
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+      return DEFAULT_PORTFOLIO;
+    }
+    const { data, error } = await supabase
+      .from("portfolio_config")
+      .select("data")
+      .eq("id", "default")
+      .single();
+
+    if (error || !data) return DEFAULT_PORTFOLIO;
+    return { ...DEFAULT_PORTFOLIO, ...data.data };
+  } catch (err) {
+    console.error("Home fetch dynamic config error:", err);
+    return DEFAULT_PORTFOLIO;
+  }
+}
+
+export default async function Home() {
+  const config = await getPortfolioConfig();
+  const {
+    hero = DEFAULT_PORTFOLIO.hero,
+    about = DEFAULT_PORTFOLIO.about,
+    stats = DEFAULT_PORTFOLIO.stats,
+    expertise = DEFAULT_PORTFOLIO.expertise,
+    metrics = DEFAULT_PORTFOLIO.metrics,
+    projects = DEFAULT_PORTFOLIO.projects,
+    experience = DEFAULT_PORTFOLIO.experience,
+    skills = DEFAULT_PORTFOLIO.skills,
+    testimonial = DEFAULT_PORTFOLIO.testimonial,
+    contact = DEFAULT_PORTFOLIO.contact,
+    resume = DEFAULT_PORTFOLIO.resume
+  } = config;
+
+  const resumeUrl = resume?.url || "";
+
   return (
     <>
-      <BackgroundCanvas />
-
-      {/* ═══════════════════════════════════════════════════
-          HERO SECTION
-      ═══════════════════════════════════════════════════ */}
-      <section
-        id="home"
-        className="min-h-screen pt-40 pb-20 flex items-center"
-      >
+      {/* Hero Section */}
+      <section id="home" className="min-h-screen pt-40 pb-20 flex items-center">
         <div className="max-w-[1280px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
           {/* Left Content */}
           <div className="lg:col-span-7 glass p-10 md:p-16 rounded-[32px]">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/5 text-primary border border-primary/15 text-xs font-bold mb-8 w-fit tracking-widest uppercase">
-              <span className="w-2 h-2 rounded-full bg-secondary-container animate-pulse shadow-[0_0_10px_rgba(87,223,254,0.6)]" />
-              Available for new opportunities
+              <span className="w-2 h-2 rounded-full bg-secondary animate-pulse shadow-[0_0_10px_rgba(87,223,254,0.6)]" />
+              {hero.badgeText}
             </div>
 
             <h1
               className="text-5xl md:text-7xl font-extrabold mb-6 leading-tight text-on-surface"
               style={{ fontFamily: "var(--font-headline)", letterSpacing: "-0.02em" }}
             >
-              Bridging Talent <br /> &amp;{" "}
-              <span className="text-gradient">Strategic Vision.</span>
+              {hero.titleLine1} <br /> &amp;{" "}
+              <span className="text-gradient">{hero.titleLine2}</span>
             </h1>
 
             <div className="h-10 mb-8">
-              <TitleRotator />
+              <TitleRotator titles={hero.rotatorTitles} />
             </div>
 
             <div className="flex flex-wrap gap-4">
@@ -40,19 +180,25 @@ export default function Home() {
                 href="#contact"
                 className="px-8 py-4 bg-gradient-primary text-on-primary rounded-xl font-bold flex items-center gap-2 hover:translate-y-[-2px] transition-all shadow-xl shadow-primary/15"
               >
-                Contact Me{" "}
+                {hero.contactBtnText || "Contact Me"}{" "}
                 <span className="material-symbols-outlined">arrow_forward</span>
               </a>
-              <button className="px-8 py-4 bg-surface-container border border-outline-variant/50 text-on-surface rounded-xl font-bold flex items-center gap-2 hover:bg-surface-container-high transition-all">
-                <span className="material-symbols-outlined">download</span>{" "}
-                Download Resume
-              </button>
+              {resumeUrl && (
+                <a
+                  href={resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-8 py-4 bg-surface-container border border-outline-variant/50 text-on-surface rounded-xl font-bold flex items-center gap-2 hover:bg-surface-container-high transition-all"
+                >
+                  <span className="material-symbols-outlined">download</span>{" "}
+                  {hero.resumeBtnText || "Download Resume"}
+                </a>
+              )}
             </div>
           </div>
 
           {/* Right — Profile Image */}
           <div className="lg:col-span-5 relative">
-            {/* Floating Skill Chips */}
             <div className="absolute -top-10 -left-10 glass px-4 py-2 rounded-full text-xs font-bold z-20 float-anim text-primary shadow-md">
               Recruitment
             </div>
@@ -86,10 +232,10 @@ export default function Home() {
                       Professional Lead
                     </p>
                   </div>
-                  <div className="flex -space-x-3">
-                    <div className="w-10 h-10 rounded-full border-2 border-surface bg-primary/10 backdrop-blur-sm" />
-                    <div className="w-10 h-10 rounded-full border-2 border-surface bg-primary/20 backdrop-blur-sm" />
-                    <div className="w-10 h-10 rounded-full border-2 border-surface bg-gradient-primary text-on-primary flex items-center justify-center text-[10px] font-bold">
+                  <div className="flex -space-x-3 flex-shrink-0">
+                    <div className="w-10 h-10 rounded-full border-2 border-surface bg-primary/10 backdrop-blur-sm flex-shrink-0" />
+                    <div className="w-10 h-10 rounded-full border-2 border-surface bg-primary/20 backdrop-blur-sm flex-shrink-0" />
+                    <div className="w-10 h-10 rounded-full border-2 border-surface bg-gradient-primary text-on-primary flex items-center justify-center text-[10px] font-bold flex-shrink-0">
                       +500
                     </div>
                   </div>
@@ -100,59 +246,41 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════
-          ABOUT & STATS
-      ═══════════════════════════════════════════════════ */}
+      {/* About & Stats */}
       <section id="about" className="py-[120px]">
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
             {/* Philosophy Card */}
             <div className="glass p-10 md:p-12 rounded-[32px]">
               <p className="text-xs font-bold text-primary uppercase tracking-[0.3em] mb-6">
-                Philosophy
+                {about.subtitle}
               </p>
               <h2
-                className="text-4xl font-bold mb-8 leading-tight text-on-surface"
+                className="text-4xl font-bold mb-8 leading-tight text-on-surface whitespace-pre-line"
                 style={{ fontFamily: "var(--font-headline)" }}
               >
-                People-First, <br />
-                Data-Driven Leadership
+                {about.title}
               </h2>
               <p className="text-lg text-on-surface-variant mb-10 leading-relaxed">
-                I believe that the heart of every successful organization is its
-                people. My mission is to build robust, inclusive cultures where
-                talent doesn&apos;t just work—it thrives. With a focus on
-                strategic scaling and operational excellence.
+                {about.description}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="p-6 rounded-2xl glass-card glow-accent">
-                  <span className="material-symbols-outlined text-primary text-3xl mb-4">
-                    diversity_3
-                  </span>
-                  <h4
-                    className="text-lg font-bold text-on-surface mb-2"
-                    style={{ fontFamily: "var(--font-headline)" }}
-                  >
-                    Inclusivity
-                  </h4>
-                  <p className="text-sm text-on-surface-variant">
-                    Fostering diverse environments where every voice matters.
-                  </p>
-                </div>
-                <div className="p-6 rounded-2xl glass-card glow-accent">
-                  <span className="material-symbols-outlined text-secondary text-3xl mb-4">
-                    trending_up
-                  </span>
-                  <h4
-                    className="text-lg font-bold text-on-surface mb-2"
-                    style={{ fontFamily: "var(--font-headline)" }}
-                  >
-                    Growth
-                  </h4>
-                  <p className="text-sm text-on-surface-variant">
-                    Empowering employees through continuous learning pathways.
-                  </p>
-                </div>
+                {about.cards?.map((card: any, idx: number) => (
+                  <div key={card.title} className="p-6 rounded-2xl glass-card glow-accent">
+                    <span className={`material-symbols-outlined text-${idx === 0 ? "primary" : "secondary"} text-3xl mb-4`}>
+                      {card.icon}
+                    </span>
+                    <h4
+                      className="text-lg font-bold text-on-surface mb-2"
+                      style={{ fontFamily: "var(--font-headline)" }}
+                    >
+                      {card.title}
+                    </h4>
+                    <p className="text-sm text-on-surface-variant">
+                      {card.desc}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -160,56 +288,54 @@ export default function Home() {
             <div className="grid grid-cols-2 gap-6">
               <div className="p-10 rounded-[32px] glass flex flex-col justify-between aspect-square float-anim">
                 <CounterAnimation
-                  target={8}
-                  suffix=""
+                  target={stats.counter1?.target || 0}
+                  suffix={stats.counter1?.suffix || ""}
                   className="text-6xl font-bold text-primary"
                 />
                 <div
-                  className="text-lg font-medium leading-tight text-on-surface-variant"
+                  className="text-lg font-medium leading-tight text-on-surface-variant whitespace-pre-line"
                   style={{ fontFamily: "var(--font-headline)" }}
                 >
-                  Years of Strategic <br />
-                  HR Experience
+                  {stats.counter1?.label}
                 </div>
               </div>
               <div className="p-10 rounded-[32px] glass bg-primary/5 flex flex-col justify-between aspect-square mt-12 float-anim-delay">
                 <CounterAnimation
-                  target={1200}
+                  target={stats.counter2?.target || 0}
+                  suffix={stats.counter2?.suffix || "+"}
                   className="text-6xl font-bold text-primary"
                 />
                 <div
-                  className="text-lg font-medium leading-tight text-primary"
+                  className="text-lg font-medium leading-tight text-primary whitespace-pre-line"
                   style={{ fontFamily: "var(--font-headline)" }}
                 >
-                  Employees <br />
-                  Supported Globally
+                  {stats.counter2?.label}
                 </div>
               </div>
               <div className="p-10 rounded-[32px] glass bg-secondary/5 flex flex-col justify-between aspect-square -mt-12 float-anim">
                 <CounterAnimation
-                  target={5000}
+                  target={stats.counter3?.target || 0}
+                  suffix={stats.counter3?.suffix || "+"}
                   className="text-6xl font-bold text-secondary"
                 />
                 <div
-                  className="text-lg font-medium leading-tight text-secondary"
+                  className="text-lg font-medium leading-tight text-secondary whitespace-pre-line"
                   style={{ fontFamily: "var(--font-headline)" }}
                 >
-                  Interviews <br />
-                  Conducted
+                  {stats.counter3?.label}
                 </div>
               </div>
               <div className="p-10 rounded-[32px] glass flex flex-col justify-between aspect-square float-anim-delay">
                 <CounterAnimation
-                  target={98}
-                  suffix="%"
+                  target={stats.counter4?.target || 0}
+                  suffix={stats.counter4?.suffix || "%"}
                   className="text-6xl font-bold text-tertiary"
                 />
                 <div
-                  className="text-lg font-medium leading-tight text-on-surface-variant"
+                  className="text-lg font-medium leading-tight text-on-surface-variant whitespace-pre-line"
                   style={{ fontFamily: "var(--font-headline)" }}
                 >
-                  Retention Rate <br />
-                  Improvement
+                  {stats.counter4?.label}
                 </div>
               </div>
             </div>
@@ -217,95 +343,68 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════
-          EXPERTISE CARDS
-      ═══════════════════════════════════════════════════ */}
+      {/* Expertise Cards */}
       <section className="py-[120px]">
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="text-center max-w-2xl mx-auto mb-16">
             <p className="text-xs font-bold text-primary uppercase tracking-[0.3em] mb-4">
-              Service Pillars
+              {expertise.subtitle}
             </p>
             <h2
               className="text-4xl font-bold text-on-surface"
               style={{ fontFamily: "var(--font-headline)" }}
             >
-              Core HR Expertise
+              {expertise.title}
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {[
-              {
-                icon: "person_search",
-                title: "Talent Acquisition",
-                desc: "Strategic sourcing and multi-channel recruitment for high-growth tech firms.",
-                color: "primary",
-                bgColor: "bg-primary/10",
-              },
-              {
-                icon: "settings_account_box",
-                title: "HR Operations",
-                desc: "Streamlining payroll, benefits, and policy implementation with tech-first solutions.",
-                color: "secondary",
-                bgColor: "bg-secondary/10",
-              },
-              {
-                icon: "groups",
-                title: "Employee Relations",
-                desc: "Nurturing a positive culture through mediation and engagement programs.",
-                color: "tertiary",
-                bgColor: "bg-tertiary/10",
-              },
-              {
-                icon: "gavel",
-                title: "Compliance",
-                desc: "Ensuring total adherence to labor laws and ethical workplace standards.",
-                color: "primary",
-                bgColor: "bg-primary/10",
-              },
-            ].map((card) => (
-              <div
-                key={card.title}
-                className="group glass p-8 rounded-[32px] hover:border-primary/30 transition-all duration-500 hover:-translate-y-2 glow-accent"
-              >
+            {expertise.pillars?.map((card: any, idx: number) => {
+              const colors = ["primary", "secondary", "tertiary", "primary"];
+              const bgColors = ["bg-primary/10", "bg-secondary/10", "bg-tertiary/10", "bg-primary/10"];
+              const color = colors[idx % colors.length];
+              const bgColor = bgColors[idx % bgColors.length];
+              return (
                 <div
-                  className={`w-16 h-16 rounded-2xl ${card.bgColor} flex items-center justify-center text-${card.color} mb-8 group-hover:scale-110 transition-transform`}
+                  key={card.title}
+                  className="group glass p-8 rounded-[32px] hover:border-primary/30 transition-all duration-500 hover:-translate-y-2 glow-accent"
                 >
-                  <span className="material-symbols-outlined text-3xl">
-                    {card.icon}
-                  </span>
+                  <div
+                    className={`w-16 h-16 rounded-2xl ${bgColor} flex items-center justify-center text-${color} mb-8 group-hover:scale-110 transition-transform`}
+                  >
+                    <span className="material-symbols-outlined text-3xl">
+                      {card.icon}
+                    </span>
+                  </div>
+                  <h3
+                    className="text-xl font-bold text-on-surface mb-4"
+                    style={{ fontFamily: "var(--font-headline)" }}
+                  >
+                    {card.title}
+                  </h3>
+                  <p className="text-sm text-on-surface-variant leading-relaxed">
+                    {card.desc}
+                  </p>
                 </div>
-                <h3
-                  className="text-xl font-bold text-on-surface mb-4"
-                  style={{ fontFamily: "var(--font-headline)" }}
-                >
-                  {card.title}
-                </h3>
-                <p className="text-sm text-on-surface-variant leading-relaxed">
-                  {card.desc}
-                </p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════
-          RECRUITMENT ANALYTICS
-      ═══════════════════════════════════════════════════ */}
+      {/* Recruitment Analytics */}
       <section className="py-[120px]">
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="glass p-10 md:p-16 rounded-[40px]">
             <div className="flex flex-col md:flex-row justify-between items-end gap-6 mb-16">
               <div className="max-w-xl">
                 <p className="text-xs font-bold text-secondary uppercase tracking-[0.3em] mb-4">
-                  Metrics
+                  {metrics.subtitle}
                 </p>
                 <h2
                   className="text-4xl font-bold text-on-surface"
                   style={{ fontFamily: "var(--font-headline)" }}
                 >
-                  Data-Driven Performance
+                  {metrics.title}
                 </h2>
               </div>
               <div className="flex gap-2 p-1 bg-surface-container rounded-xl border border-outline-variant/30">
@@ -406,11 +505,11 @@ export default function Home() {
                         r="70"
                         stroke="currentColor"
                         strokeDasharray="440"
-                        strokeDashoffset="44"
+                        strokeDashoffset={440 - (440 * (metrics.acceptanceRate || 92)) / 100}
                         strokeLinecap="round"
                         strokeWidth="10"
                         style={{
-                          filter: "drop-shadow(0 0 6px rgba(0,104,122,0.4))",
+                          filter: "drop-shadow(0 0 6px rgba(87,223,254,0.4))",
                         }}
                       />
                     </svg>
@@ -419,7 +518,7 @@ export default function Home() {
                         className="text-4xl font-extrabold text-on-surface"
                         style={{ fontFamily: "var(--font-headline)" }}
                       >
-                        92%
+                        {metrics.acceptanceRate}%
                       </span>
                     </div>
                   </div>
@@ -438,10 +537,10 @@ export default function Home() {
                       className="text-4xl font-extrabold text-on-surface"
                       style={{ fontFamily: "var(--font-headline)" }}
                     >
-                      18 Days
+                      {metrics.timeToHire} Days
                     </h4>
                   </div>
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-primary text-on-primary flex items-center justify-center shadow-[0_0_20px_rgba(37,99,235,0.3)]">
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-primary text-on-primary flex items-center justify-center shadow-[0_0_20px_rgba(180,197,255,0.3)]">
                     <span className="material-symbols-outlined text-3xl font-bold">
                       timer
                     </span>
@@ -453,176 +552,152 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════
-          FEATURED PROJECTS
-      ═══════════════════════════════════════════════════ */}
+      {/* Featured Projects */}
       <section id="projects" className="py-[120px]">
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="text-center max-w-2xl mx-auto mb-16">
             <p className="text-xs font-bold text-primary uppercase tracking-[0.3em] mb-4">
-              Case Studies
+              {projects.subtitle}
             </p>
             <h2
               className="text-4xl font-bold text-on-surface"
               style={{ fontFamily: "var(--font-headline)" }}
             >
-              Featured Strategic Initiatives
+              {projects.title}
             </h2>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            {/* Project 1 */}
-            <div className="group relative overflow-hidden rounded-[40px] h-[550px] glass">
-              <div
-                className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-110 opacity-70"
-                style={{
-                  backgroundImage:
-                    "url('https://lh3.googleusercontent.com/aida-public/AB6AXuB7dBKp-XM_trCjcZEfniZWTDAsQkYuMOYktzopcKiGzAQfAhYOaKGbOsOqdesQtFtpWg-nDf16a6JkG3kqVatYjI3BzEndnQ3xpiomwnjaL0O6ZPzXGX3JrtWTj5q_5xbuml-PGPEmhLIzkB1lxzCGEG__HWQjVSd95Ju62VYzS5fDA6xLTS5ZoMMft3WRvig-2foNCidL-dVJS1QiRPZd6YJ5jHqXrJnEaBFxB8ds-Gqufk0qyzNqonBGHYsm8DhZzW_IYAGCdQ')",
-                }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent" />
-              <div className="absolute inset-0 p-10 flex flex-col justify-end transition-all duration-500 group-hover:bg-white/30">
-                <div className="flex gap-3 mb-6">
-                  <span className="px-4 py-1.5 rounded-full border border-outline-variant/40 bg-surface/80 text-[10px] font-extrabold tracking-widest text-on-surface uppercase backdrop-blur-sm">
-                    Tech Scale
-                  </span>
-                  <span className="px-4 py-1.5 rounded-full border border-outline-variant/40 bg-surface/80 text-[10px] font-extrabold tracking-widest text-on-surface uppercase backdrop-blur-sm">
-                    HRMS
-                  </span>
+            {projects.list?.map((project: any, i: number) => (
+              <div key={i} className="group relative overflow-hidden rounded-[40px] h-[550px] glass">
+                <div
+                  className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-110 opacity-60"
+                  style={{
+                    backgroundImage: `url('${project.image}')`,
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#050b18] via-transparent to-transparent" />
+                <div className="absolute inset-0 p-10 flex flex-col justify-end transition-all duration-500 group-hover:bg-[#050b18]/40">
+                  <div className="flex gap-3 mb-6">
+                    {project.tags?.map((tag: string) => (
+                      <span
+                        key={tag}
+                        className="px-4 py-1.5 rounded-full border border-white/20 bg-white/10 text-[10px] font-extrabold tracking-widest text-white uppercase backdrop-blur-sm"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <h3
+                    className="text-3xl font-extrabold text-white mb-4"
+                    style={{ fontFamily: "var(--font-headline)" }}
+                  >
+                    {project.title}
+                  </h3>
+                  <p className="text-base text-white/80 opacity-0 group-hover:opacity-100 transition-opacity duration-500 max-w-md mb-8">
+                    {project.desc}
+                  </p>
+                  <a
+                    href="#contact"
+                    className="w-14 h-14 rounded-full bg-gradient-primary text-on-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 hover:scale-110 shadow-lg shadow-primary/20"
+                  >
+                    <span className="material-symbols-outlined font-bold">
+                      arrow_forward
+                    </span>
+                  </a>
                 </div>
-                <h3
-                  className="text-3xl font-extrabold text-on-surface mb-4"
-                  style={{ fontFamily: "var(--font-headline)" }}
-                >
-                  HRMS Implementation
-                </h3>
-                <p className="text-base text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity duration-500 max-w-md mb-8">
-                  Revolutionized global payroll and employee lifecycle
-                  management for a workforce of 2,500 across 3 continents.
-                </p>
-                <button className="w-14 h-14 rounded-full bg-gradient-primary text-on-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 hover:scale-110 shadow-lg shadow-primary/20">
-                  <span className="material-symbols-outlined font-bold">
-                    arrow_forward
-                  </span>
-                </button>
               </div>
-            </div>
-
-            {/* Project 2 */}
-            <div className="group relative overflow-hidden rounded-[40px] h-[550px] glass">
-              <div
-                className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-110 opacity-70"
-                style={{
-                  backgroundImage:
-                    "url('https://lh3.googleusercontent.com/aida-public/AB6AXuAaLCxF9ebwKVcszdCQLWYw1PrPs7uC9YQBWEYs2CsdmM4OnOy0LuqsE7MI4FcFgekNCy_iJekAdvdS6BitGqrSbU_luqx3vLmpkDZYydNJtF8IlJl5JWOyUqURZdQw2SL1DrTavc_NRVjbgdU1-jZX5joSVqIwRv6RJPxab5MtbSpe1v4YKUrb23dB4yLS27WYcueDwSkVlEAs1O0ztDe-y2axAeInIGRnho73wIgapT5cY4DHhMahoqeoTvpizTO4BWliNiEi9w')",
-                }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent" />
-              <div className="absolute inset-0 p-10 flex flex-col justify-end transition-all duration-500 group-hover:bg-white/30">
-                <div className="flex gap-3 mb-6">
-                  <span className="px-4 py-1.5 rounded-full border border-outline-variant/40 bg-surface/80 text-[10px] font-extrabold tracking-widest text-on-surface uppercase backdrop-blur-sm">
-                    Campus
-                  </span>
-                  <span className="px-4 py-1.5 rounded-full border border-outline-variant/40 bg-surface/80 text-[10px] font-extrabold tracking-widest text-on-surface uppercase backdrop-blur-sm">
-                    Pipeline
-                  </span>
-                </div>
-                <h3
-                  className="text-3xl font-extrabold text-on-surface mb-4"
-                  style={{ fontFamily: "var(--font-headline)" }}
-                >
-                  Campus Recruitment Drive
-                </h3>
-                <p className="text-base text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity duration-500 max-w-md mb-8">
-                  Onboarded 150+ high-potential freshers through a gamified
-                  assessment and pan-national university tour.
-                </p>
-                <button className="w-14 h-14 rounded-full bg-gradient-primary text-on-primary flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 hover:scale-110 shadow-lg shadow-primary/20">
-                  <span className="material-symbols-outlined font-bold">
-                    arrow_forward
-                  </span>
-                </button>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════
-          EXPERIENCE TIMELINE
-      ═══════════════════════════════════════════════════ */}
+      {/* Experience Timeline */}
       <section id="experience" className="py-[120px]">
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="text-center max-w-2xl mx-auto mb-20">
             <p className="text-xs font-bold text-primary uppercase tracking-[0.3em] mb-4">
-              The Journey
+              {experience.subtitle}
             </p>
             <h2
               className="text-4xl font-bold text-on-surface"
               style={{ fontFamily: "var(--font-headline)" }}
             >
-              Professional Experience
+              {experience.title}
             </h2>
           </div>
 
           <div className="relative max-w-4xl mx-auto before:content-[''] before:absolute before:left-1/2 before:top-0 before:bottom-0 before:w-px before:bg-outline-variant/30 before:hidden md:before:block">
-            {/* Experience 1 */}
-            <div className="relative mb-24 md:flex items-center justify-between w-full">
-              <div className="md:w-[45%] md:text-right">
-                <div className="glass p-8 rounded-3xl hover:border-primary/30 transition-all hover:scale-[1.02]">
-                  <span className="text-xs font-bold text-primary tracking-widest mb-3 block">
-                    2023 - Present
-                  </span>
-                  <h4
-                    className="text-xl font-bold text-on-surface mb-2"
-                    style={{ fontFamily: "var(--font-headline)" }}
-                  >
-                    Senior People Ops Lead
-                  </h4>
-                  <p className="text-sm text-secondary font-bold mb-4 uppercase">
-                    NexGen Technologies
-                  </p>
-                  <p className="text-sm text-on-surface-variant leading-relaxed">
-                    Spearheaded the scaling of the engineering team from 50 to
-                    300 while maintaining a 95% culture-fit score.
-                  </p>
+            {experience.list?.map((item: any, idx: number) => {
+              const isEven = idx % 2 === 0;
+              const dotColor = isEven
+                ? "bg-primary shadow-[0_0_15px_rgba(180,197,255,0.4)]"
+                : "bg-secondary shadow-[0_0_15px_rgba(87,223,254,0.4)]";
+              const hoverBorderColor = isEven
+                ? "hover:border-primary/30"
+                : "hover:border-secondary/30";
+              const subtitleColor = isEven ? "text-secondary" : "text-primary";
+              return (
+                <div
+                  key={idx}
+                  className="relative mb-24 md:flex items-center justify-between w-full"
+                >
+                  {isEven ? (
+                    <>
+                      <div className="md:w-[45%] md:text-right">
+                        <div className={`glass p-8 rounded-3xl ${hoverBorderColor} transition-all hover:scale-[1.02]`}>
+                          <span className="text-xs font-bold text-primary tracking-widest mb-3 block">
+                            {item.year}
+                          </span>
+                          <h4
+                            className="text-xl font-bold text-on-surface mb-2"
+                            style={{ fontFamily: "var(--font-headline)" }}
+                          >
+                            {item.role}
+                          </h4>
+                          <p className={`text-sm ${subtitleColor} font-bold mb-4 uppercase`}>
+                            {item.company}
+                          </p>
+                          <p className="text-sm text-on-surface-variant leading-relaxed">
+                            {item.desc}
+                          </p>
+                        </div>
+                      </div>
+                      <div className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 ${dotColor} rounded-full hidden md:block`} />
+                      <div className="md:w-[45%]" />
+                    </>
+                  ) : (
+                    <>
+                      <div className="md:w-[45%]" />
+                      <div className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 ${dotColor} rounded-full hidden md:block`} />
+                      <div className="md:w-[45%]">
+                        <div className={`glass p-8 rounded-3xl ${hoverBorderColor} transition-all hover:scale-[1.02]`}>
+                          <span className="text-xs font-bold text-secondary tracking-widest mb-3 block">
+                            {item.year}
+                          </span>
+                          <h4
+                            className="text-xl font-bold text-on-surface mb-2"
+                            style={{ fontFamily: "var(--font-headline)" }}
+                          >
+                            {item.role}
+                          </h4>
+                          <p className={`text-sm ${subtitleColor} font-bold mb-4 uppercase`}>
+                            {item.company}
+                          </p>
+                          <p className="text-sm text-on-surface-variant leading-relaxed">
+                            {item.desc}
+                          </p>
+                        </div>
+                      </div>
+                    </>
+                  )}
                 </div>
-              </div>
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-primary rounded-full shadow-[0_0_15px_rgba(0,74,198,0.4)] hidden md:block" />
-              <div className="md:w-[45%]" />
-            </div>
-
-            {/* Experience 2 */}
-            <div className="relative mb-24 md:flex items-center justify-between w-full">
-              <div className="md:w-[45%]" />
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-secondary rounded-full shadow-[0_0_15px_rgba(0,104,122,0.4)] hidden md:block" />
-              <div className="md:w-[45%]">
-                <div className="glass p-8 rounded-3xl hover:border-secondary/30 transition-all hover:scale-[1.02]">
-                  <span className="text-xs font-bold text-secondary tracking-widest mb-3 block">
-                    2020 - 2023
-                  </span>
-                  <h4
-                    className="text-xl font-bold text-on-surface mb-2"
-                    style={{ fontFamily: "var(--font-headline)" }}
-                  >
-                    HR Generalist
-                  </h4>
-                  <p className="text-sm text-primary font-bold mb-4 uppercase">
-                    Skyline Solutions
-                  </p>
-                  <p className="text-sm text-on-surface-variant leading-relaxed">
-                    Managed end-to-end HR processes including payroll, policy
-                    audits, and employee engagement surveys.
-                  </p>
-                </div>
-              </div>
-            </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════
-          SKILLS SECTION
-      ═══════════════════════════════════════════════════ */}
+      {/* Skills Section */}
       <section className="py-[120px]">
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
@@ -635,59 +710,31 @@ export default function Home() {
                 Soft Skills Mastery
               </h2>
               <div className="space-y-12">
-                {[
-                  {
-                    name: "Strategic Leadership",
-                    value: 95,
-                    color: "primary",
-                  },
-                  {
-                    name: "Conflict Resolution",
-                    value: 90,
-                    color: "secondary",
-                  },
-                  {
-                    name: "Stakeholder Management",
-                    value: 88,
-                    color: "tertiary",
-                  },
-                  {
-                    name: "Team Development",
-                    value: 92,
-                    color: "primary",
-                  },
-                ].map((skill) => (
-                  <div key={skill.name}>
-                    <div className="flex justify-between mb-4">
-                      <span className="text-lg font-bold text-on-surface">
-                        {skill.name}
-                      </span>
-                      <span className={`text-sm font-bold text-${skill.color}`}>
-                        {skill.value}%
-                      </span>
+                {skills.softSkills?.map((skill: any) => {
+                  const colors = ["primary", "secondary", "tertiary"];
+                  const skillColor = colors[Math.floor(Math.random() * colors.length)];
+                  return (
+                    <div key={skill.name}>
+                      <div className="flex justify-between mb-4">
+                        <span className="text-lg font-bold text-on-surface">
+                          {skill.name}
+                        </span>
+                        <span className={`text-sm font-bold text-primary`}>
+                          {skill.value}%
+                        </span>
+                      </div>
+                      <div className="h-2 w-full bg-surface-container rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full progress-shine bg-gradient-to-r from-primary to-secondary"
+                          style={{
+                            width: `${skill.value}%`,
+                            boxShadow: "0 0 10px rgba(180,197,255,0.3)",
+                          }}
+                        />
+                      </div>
                     </div>
-                    <div className="h-2 w-full bg-surface-container rounded-full overflow-hidden">
-                      <div
-                        className={`h-full rounded-full progress-shine ${
-                          skill.color === "primary"
-                            ? "bg-gradient-to-r from-primary to-primary-container"
-                            : skill.color === "secondary"
-                            ? "bg-gradient-to-r from-secondary to-secondary-container"
-                            : "bg-gradient-to-r from-tertiary to-tertiary-container"
-                        }`}
-                        style={{
-                          width: `${skill.value}%`,
-                          boxShadow:
-                            skill.color === "primary"
-                              ? "0 0 10px rgba(0,74,198,0.3)"
-                              : skill.color === "secondary"
-                              ? "0 0 10px rgba(0,104,122,0.3)"
-                              : "0 0 10px rgba(0,96,86,0.3)",
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -700,62 +747,39 @@ export default function Home() {
                 HR Tech Stack
               </h2>
               <div className="grid grid-cols-2 gap-6">
-                {[
-                  {
-                    icon: "data_object",
-                    name: "Workday",
-                    level: "Expert",
-                    color: "primary",
-                  },
-                  {
-                    icon: "psychology",
-                    name: "Lever",
-                    level: "Master",
-                    color: "secondary",
-                  },
-                  {
-                    icon: "analytics",
-                    name: "BambooHR",
-                    level: "Expert",
-                    color: "tertiary",
-                  },
-                  {
-                    icon: "hub",
-                    name: "Greenhouse",
-                    level: "Advanced",
-                    color: "primary",
-                  },
-                ].map((tool) => (
-                  <div
-                    key={tool.name}
-                    className="p-6 rounded-2xl glass-card flex items-center gap-4 hover:bg-surface-container-high/50 transition-colors glow-accent"
-                  >
+                {skills.techStack?.map((tool: any, idx: number) => {
+                  const colors = ["primary", "secondary", "tertiary"];
+                  const color = colors[idx % colors.length];
+                  return (
                     <div
-                      className={`w-12 h-12 rounded-xl bg-${tool.color}/10 flex items-center justify-center text-${tool.color}`}
+                      key={tool.name}
+                      className="p-6 rounded-2xl glass-card flex items-center gap-4 hover:bg-surface-container-high/50 transition-colors glow-accent"
                     >
-                      <span className="material-symbols-outlined">
-                        {tool.icon}
-                      </span>
+                      <div
+                        className={`w-12 h-12 rounded-xl bg-${color}/10 flex items-center justify-center text-${color}`}
+                      >
+                        <span className="material-symbols-outlined">
+                          {tool.icon}
+                        </span>
+                      </div>
+                      <div>
+                        <p className="text-sm font-extrabold text-on-surface">
+                          {tool.name}
+                        </p>
+                        <p className="text-[10px] text-on-surface-variant font-bold uppercase tracking-widest">
+                          {tool.level}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-sm font-extrabold text-on-surface">
-                        {tool.name}
-                      </p>
-                      <p className="text-[10px] text-on-surface-variant font-bold uppercase tracking-widest">
-                        {tool.level}
-                      </p>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════
-          TESTIMONIAL
-      ═══════════════════════════════════════════════════ */}
+      {/* Testimonial */}
       <section className="py-[120px]">
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="glass p-12 md:p-20 rounded-[48px] relative overflow-hidden text-center max-w-4xl mx-auto">
@@ -768,7 +792,7 @@ export default function Home() {
               {[...Array(5)].map((_, i) => (
                 <span
                   key={i}
-                  className="material-symbols-outlined text-secondary-container"
+                  className="material-symbols-outlined text-secondary"
                   style={{
                     fontVariationSettings: "'FILL' 1",
                   }}
@@ -784,9 +808,7 @@ export default function Home() {
                 letterSpacing: "-0.01em",
               }}
             >
-              &ldquo;A rare talent who understands both the nuance of human
-              emotion and the cold hard reality of business scaling. Our hiring
-              speed doubled without compromising quality.&rdquo;
+              &ldquo;{testimonial.quote}&rdquo;
             </blockquote>
             <div className="flex flex-col items-center gap-4">
               <div className="w-20 h-20 rounded-full border-2 border-primary p-1">
@@ -797,10 +819,10 @@ export default function Home() {
                   className="text-xl font-bold text-on-surface"
                   style={{ fontFamily: "var(--font-headline)" }}
                 >
-                  Sarah Jenkins
+                  {testimonial.author}
                 </p>
                 <p className="text-xs font-bold text-primary tracking-widest uppercase">
-                  CEO, FutureTech Systems
+                  {testimonial.authorRole}
                 </p>
               </div>
             </div>
@@ -808,9 +830,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ═══════════════════════════════════════════════════
-          CONTACT SECTION
-      ═══════════════════════════════════════════════════ */}
+      {/* Contact Section */}
       <section id="contact" className="py-[120px]">
         <div className="max-w-[1280px] mx-auto px-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
@@ -823,12 +843,11 @@ export default function Home() {
                   letterSpacing: "-0.02em",
                 }}
               >
-                Let&apos;s build your <br />
-                <span className="text-gradient">ideal culture.</span>
+                {contact.titleLine1} <br />
+                <span className="text-gradient">{contact.titleLine2}</span>
               </h2>
               <p className="text-lg text-on-surface-variant mb-12">
-                Scaling a startup or optimizing an enterprise? I&apos;m ready to
-                bring strategic HR excellence to your mission.
+                {contact.description}
               </p>
               <div className="space-y-8">
                 <div className="flex items-center gap-6 group">
@@ -836,7 +855,7 @@ export default function Home() {
                     <span className="material-symbols-outlined">mail</span>
                   </div>
                   <p className="text-xl font-bold text-on-surface">
-                    hello@elitehrportfolio.com
+                    {contact.email}
                   </p>
                 </div>
                 <div className="flex items-center gap-6 group">
@@ -844,55 +863,14 @@ export default function Home() {
                     <span className="material-symbols-outlined">call</span>
                   </div>
                   <p className="text-xl font-bold text-on-surface">
-                    +1 (555) 000-1122
+                    {contact.phone}
                   </p>
                 </div>
               </div>
             </div>
 
             {/* Contact Form */}
-            <div className="glass p-10 md:p-12 rounded-[40px] shadow-2xl">
-              <form className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-3 px-1">
-                      Name
-                    </label>
-                    <input
-                      className="w-full bg-surface-container border border-outline-variant/40 rounded-2xl p-4 text-on-surface placeholder:text-on-surface-variant/50 focus:ring-2 focus:ring-primary focus:outline-none transition-all"
-                      placeholder="John Doe"
-                      type="text"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-3 px-1">
-                      Email
-                    </label>
-                    <input
-                      className="w-full bg-surface-container border border-outline-variant/40 rounded-2xl p-4 text-on-surface placeholder:text-on-surface-variant/50 focus:ring-2 focus:ring-primary focus:outline-none transition-all"
-                      placeholder="john@example.com"
-                      type="email"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-3 px-1">
-                    Message
-                  </label>
-                  <textarea
-                    className="w-full bg-surface-container border border-outline-variant/40 rounded-2xl p-4 text-on-surface placeholder:text-on-surface-variant/50 focus:ring-2 focus:ring-primary focus:outline-none transition-all"
-                    placeholder="How can I help you?"
-                    rows={4}
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="w-full py-5 bg-gradient-primary text-on-primary rounded-2xl font-extrabold shadow-xl shadow-primary/15 hover:translate-y-[-2px] transition-all hover:shadow-primary/25"
-                >
-                  Send Message
-                </button>
-              </form>
-            </div>
+            <ContactForm />
           </div>
         </div>
       </section>

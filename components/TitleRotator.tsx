@@ -2,18 +2,23 @@
 
 import { useEffect, useState } from "react";
 
-const titles = [
-  "Talent Acquisition Specialist",
-  "People Ops Strategist",
-  "Culture Architect",
-  "HR Executive",
-];
+interface TitleRotatorProps {
+  titles?: string[];
+}
 
-export default function TitleRotator() {
+export default function TitleRotator({
+  titles = [
+    "Talent Acquisition Specialist",
+    "People Ops Strategist",
+    "Culture Architect",
+    "HR Executive"
+  ]
+}: TitleRotatorProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
+    if (!titles.length) return;
     const interval = setInterval(() => {
       setIsVisible(false);
       setTimeout(() => {
@@ -23,7 +28,9 @@ export default function TitleRotator() {
     }, 3000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [titles]);
+
+  if (!titles.length) return null;
 
   return (
     <p

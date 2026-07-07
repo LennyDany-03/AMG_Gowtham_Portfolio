@@ -13,7 +13,15 @@ const legalLinks = [
   { href: "#", label: "Terms of Service" },
 ];
 
-export default function Footer() {
+interface FooterProps {
+  logo?: string;
+  copyText?: string;
+}
+
+export default function Footer({
+  logo = "Elite HR Portfolio",
+  copyText = "© 2026 Elite HR Portfolio. All rights reserved."
+}: FooterProps) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -27,7 +35,7 @@ export default function Footer() {
             className="text-2xl font-extrabold text-primary mb-6"
             style={{ fontFamily: "var(--font-headline)" }}
           >
-            Elite HR Portfolio
+            {logo}
           </div>
           <p className="text-sm text-on-surface-variant max-w-sm leading-relaxed">
             Strategic leadership at the intersection of human empathy and
@@ -83,7 +91,7 @@ export default function Footer() {
       {/* Bottom Bar */}
       <div className="max-w-[1280px] mx-auto mt-16 pt-8 border-t border-outline-variant/20 flex flex-col md:flex-row justify-between items-center gap-6">
         <span className="text-xs font-medium text-on-surface-variant/50">
-          © 2026 Elite HR Portfolio. All rights reserved.
+          {copyText}
         </span>
         <button
           onClick={scrollToTop}
