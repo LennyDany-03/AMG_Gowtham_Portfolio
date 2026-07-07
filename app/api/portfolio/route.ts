@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { supabase } from "@/lib/supabase";
 
 const DEFAULT_PORTFOLIO = {
@@ -181,6 +182,8 @@ export async function POST(request: Request) {
       console.error("Failed to save portfolio config:", error);
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
+
+    revalidatePath("/", "layout");
 
     return NextResponse.json({ success: true, config: finalConfig });
   } catch (err: any) {
