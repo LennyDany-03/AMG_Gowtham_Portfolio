@@ -11,8 +11,7 @@ const supabaseKey =
 // Detect if placeholder values are present in .env and treat them as unconfigured
 const isPlaceholder = 
   supabaseUrl.includes("your-project-id") || 
-  supabaseKey.includes("sb_publishable_uu2MN7ZM22Mfy") || 
-  supabaseKey.includes("sb_secret_Mq7Tz");
+  supabaseKey.includes("sb_publishable_uu2MN7ZM22Mfy");
 
 const isConfigured = supabaseUrl && supabaseKey && !isPlaceholder;
 
