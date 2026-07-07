@@ -45,6 +45,7 @@ export default function LiquidBackground() {
         finalColor = mix(finalColor, color4, cos(uv.x * 3.0 - time) * 0.2);
         float shimmer = pow(sin(uv.x * 10.0 + uv.y * 5.0 + time * 2.0), 10.0) * 0.05;
         finalColor += shimmer;
+        finalColor *= 0.35; // Dim the background to boost layout text readability
         gl_FragColor = vec4(finalColor, 1.0);
       }
     `;
